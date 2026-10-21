@@ -13,6 +13,7 @@ class ServiceCategory {
     ServiceCategory(id: 'art_and_design', name: 'فنون وتصميم ورسم', icon: Icons.palette, description: 'رسم جداري، لوحات فنية، خط عربي، ديكورات وتصميم جرافيك'),
     ServiceCategory(id: 'freelance', name: 'عمل حر وفريلانس', icon: Icons.laptop_chromebook, description: 'تسويق رقمي، كتابة محتوى، ترجمة، مونتاج وخدمات رقمية عن بعد'),
     ServiceCategory(id: 'plumbing', name: 'سباكة', icon: Icons.plumbing, description: 'إصلاح تسريبات، تركيب أدوات صحية، وصيانة المواسير'),
+    ServiceCategory(id: 'blacksmithing', name: "حداده وصاج", icon: Icons.hvac, description: 'تصليح الأبواب، النوافذ، الأسوار، والبوابات المعدنية'),
     ServiceCategory(id: 'electricity', name: 'كهرباء', icon: Icons.electrical_services, description: 'تركيب وصيانة شبكات الكهرباء، الإضاءة، والأجهزة'),
     ServiceCategory(id: 'ceramics', name: 'سيراميك وبلاط', icon: Icons.wallpaper, description: 'تركيب وصيانة السيراميك، البلاط، والرخام'),
     ServiceCategory(id: 'air_conditioning', name: 'تكييف وتبريد', icon: Icons.ac_unit, description: 'شحن الفريون، صيانة وتنظيف المكيفات'),

@@ -91,9 +91,10 @@ class _AuthDialogState extends State<AuthDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      backgroundColor: Colors.white,
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(22.0),
         child: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -104,24 +105,56 @@ class _AuthDialogState extends State<AuthDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(_isLogin ? 'تسجيل الدخول' : 'انضم الي نقابه المغامرين', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+                    Text(
+                      _isLogin ? 'تسجيل الدخول' : 'انضم إلى نقابة المستخدمين',
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, color: Color(0xFF64748B)),
+                      onPressed: () => Navigator.pop(context),
+                    ),
                   ],
                 ),
-                const Divider(),
-                const SizedBox(height: 8),
+                const Divider(height: 20),
+                const SizedBox(height: 6),
 
                 if (!_isLogin) ...[
                   TextFormField(
                     controller: _nameController,
-                    decoration: const InputDecoration(labelText: 'الاسم الكامل', prefixIcon: Icon(Icons.person), border: OutlineInputBorder()),
+                    decoration: InputDecoration(
+                      labelText: 'الاسم الكامل',
+                      prefixIcon: const Icon(Icons.person, color: Color(0xFF0F172A)),
+                      filled: true,
+                      fillColor: const Color(0xFFF8FAFC),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      ),
+                    ),
                     validator: (v) => v == null || v.isEmpty ? 'يرجى إدخال اسمك' : null,
                   ),
                   const SizedBox(height: 12),
 
                   DropdownButtonFormField<String>(
                     initialValue: _selectedProfession,
-                    decoration: const InputDecoration(labelText: 'مهنتك / تخصصك', prefixIcon: Icon(Icons.handyman), border: OutlineInputBorder()),
+                    decoration: InputDecoration(
+                      labelText: 'مهنتك / تخصصك',
+                      prefixIcon: const Icon(Icons.handyman, color: Color(0xFF0F172A)),
+                      filled: true,
+                      fillColor: const Color(0xFFF8FAFC),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      ),
+                    ),
                     items: ServiceCategory.defaultCategories.map((c) {
                       return DropdownMenuItem(value: c.name, child: Text(c.name));
                     }).toList(),
@@ -134,7 +167,20 @@ class _AuthDialogState extends State<AuthDialog> {
                   TextFormField(
                     controller: _ageController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'العمر (بالسنوات)', prefixIcon: Icon(Icons.cake), border: OutlineInputBorder()),
+                    decoration: InputDecoration(
+                      labelText: 'العمر (بالسنوات)',
+                      prefixIcon: const Icon(Icons.cake, color: Color(0xFF0F172A)),
+                      filled: true,
+                      fillColor: const Color(0xFFF8FAFC),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      ),
+                    ),
                     validator: (v) => v == null || v.isEmpty ? 'يرجى كتابة عمرك' : null,
                   ),
                   const SizedBox(height: 12),
@@ -143,7 +189,21 @@ class _AuthDialogState extends State<AuthDialog> {
                 TextFormField(
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'رقم الهاتف', hintText: '05xxxxxxxx', prefixIcon: Icon(Icons.phone), border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                    labelText: 'رقم الهاتف',
+                    hintText: '05xxxxxxxx',
+                    prefixIcon: const Icon(Icons.phone, color: Color(0xFF0F172A)),
+                    filled: true,
+                    fillColor: const Color(0xFFF8FAFC),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                  ),
                   validator: (v) => v == null || v.isEmpty ? 'يرجى إدخال رقم الهاتف' : null,
                 ),
                 const SizedBox(height: 12),
@@ -151,7 +211,20 @@ class _AuthDialogState extends State<AuthDialog> {
                 TextFormField(
                   controller: _passwordController,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'كلمة المرور', prefixIcon: Icon(Icons.lock), border: OutlineInputBorder()),
+                  decoration: InputDecoration(
+                    labelText: 'كلمة المرور',
+                    prefixIcon: const Icon(Icons.lock, color: Color(0xFF0F172A)),
+                    filled: true,
+                    fillColor: const Color(0xFFF8FAFC),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                  ),
                   validator: (v) => v == null || v.length < 4 ? 'كلمة المرور يجب أن لا تقل عن 4 خانات' : null,
                 ),
                 const SizedBox(height: 18),
@@ -159,16 +232,21 @@ class _AuthDialogState extends State<AuthDialog> {
                 ElevatedButton(
                   onPressed: _isLoading ? null : _submit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.shade900,
+                    backgroundColor: const Color(0xFF0F172A),
                     foregroundColor: Colors.white,
+                    elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  child: _isLoading ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : Text(_isLogin ? 'دخول' : 'تسجيل وبدء استقبال الطلبات', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: _isLoading ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : Text(_isLogin ? 'تسجيل الدخول' : 'تسجيل وبدء استقبال الطلبات', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
                 const SizedBox(height: 10),
 
-                TextButton(onPressed: () => setState(() => _isLogin = !_isLogin), child: Text(_isLogin ? 'انشئ حساب جديد' : 'لديك حساب بالفعل؟ تسجيل الدخول')),
+                TextButton(
+                  onPressed: () => setState(() => _isLogin = !_isLogin),
+                  style: TextButton.styleFrom(foregroundColor: const Color(0xFF0F172A)),
+                  child: Text(_isLogin ? 'انشئ حساب جديد' : 'لديك حساب بالفعل؟ تسجيل الدخول'),
+                ),
                 // const Divider(),
                 // TextButton.icon(
                 //   onPressed: () {

@@ -84,9 +84,10 @@ class _ServiceDetailsDialogState extends State<ServiceDetailsDialog> {
     final price = _currentRequest.adminApprovedPrice ?? _currentRequest.suggestedBudget;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      backgroundColor: Colors.white,
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(22.0),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -97,42 +98,69 @@ class _ServiceDetailsDialogState extends State<ServiceDetailsDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: Text(_currentRequest.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      _currentRequest.title,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                    ),
                   ),
-                  IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Color(0xFF64748B)),
+                    onPressed: () => Navigator.pop(context),
+                  ),
                 ],
               ),
-              const Divider(),
-              const SizedBox(height: 8),
+              const Divider(height: 20),
+              const SizedBox(height: 4),
 
               // التصنيف والسعر
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Chip(avatar: const Icon(Icons.category, size: 16), label: Text(_currentRequest.category), backgroundColor: Colors.blue.shade50),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(8)),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.category_outlined, size: 15, color: Color(0xFF64748B)),
+                        const SizedBox(width: 6),
+                        Text(
+                          _currentRequest.category,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                        ),
+                      ],
+                    ),
+                  ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.green.shade50,
+                      color: const Color(0xFFECFDF5),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.green.shade200),
+                      border: Border.all(color: const Color(0xFFA7F3D0)),
                     ),
                     child: Text(
                       '$price ${_currentRequest.effectiveCurrency}',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.green.shade800),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF059669)),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
 
               // وصف الخدمة
-              const Text('تفاصيل ومواصفات الطلب:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              const SizedBox(height: 4),
+              const Text(
+                'تفاصيل ومواصفات الطلب:',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A)),
+              ),
+              const SizedBox(height: 6),
               Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(10)),
-                child: Text(_currentRequest.description, style: const TextStyle(fontSize: 14, height: 1.4)),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Text(_currentRequest.description, style: const TextStyle(fontSize: 13.5, height: 1.5, color: Color(0xFF334155))),
               ),
               const SizedBox(height: 16),
 
@@ -142,24 +170,28 @@ class _ServiceDetailsDialogState extends State<ServiceDetailsDialog> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.blue.shade200),
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.check_circle, color: Colors.green, size: 20),
+                          const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 20),
                           const SizedBox(width: 8),
-                          Text(_isClientOwner ? 'بيانات طلبك' : 'بيانات العميل للتواصل:', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                          Text(
+                            _isClientOwner ? 'بيانات طلبك' : 'بيانات العميل للتواصل:',
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text('طالب الخدمة: ${_currentRequest.clientName}'),
-                      Text('رقم الهاتف: ${_currentRequest.clientPhone}'),
-                      if (_currentRequest.addressTitle.isNotEmpty) Text('العنوان: ${_currentRequest.addressTitle}'),
+                      Text('طالب الخدمة: ${_currentRequest.clientName}', style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B))),
+                      const SizedBox(height: 2),
+                      Text('رقم الهاتف: ${_currentRequest.clientPhone}', style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B))),
+                      if (_currentRequest.addressTitle.isNotEmpty) ...[const SizedBox(height: 2), Text('العنوان: ${_currentRequest.addressTitle}', style: const TextStyle(fontSize: 13, color: Color(0xFF475569)))],
                       const SizedBox(height: 12),
 
                       Row(
@@ -169,21 +201,32 @@ class _ServiceDetailsDialogState extends State<ServiceDetailsDialog> {
                               onPressed: () {
                                 ExternalLauncher.makePhoneCall(_currentRequest.clientPhone);
                               },
-                              icon: const Icon(Icons.call, size: 18),
-                              label: const Text('اتصال مباشر'),
-                              style: ElevatedButton.styleFrom(backgroundColor: Colors.green.shade700, foregroundColor: Colors.white),
+                              icon: const Icon(Icons.call, size: 16),
+                              label: const Text('اتصال مباشر', style: TextStyle(fontWeight: FontWeight.bold)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF10B981),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           if (_currentRequest.clientLocation != null)
                             Expanded(
-                              child: ElevatedButton.icon(
+                              child: OutlinedButton.icon(
                                 onPressed: () {
                                   ExternalLauncher.openGoogleMaps(latitude: _currentRequest.clientLocation!.latitude, longitude: _currentRequest.clientLocation!.longitude);
                                 },
-                                icon: const Icon(Icons.directions, size: 18),
-                                label: const Text('خرائط جوجل'),
-                                style: ElevatedButton.styleFrom(backgroundColor: Colors.blue.shade800, foregroundColor: Colors.white),
+                                icon: const Icon(Icons.directions, size: 16),
+                                label: const Text('خرائط جوجل', style: TextStyle(fontWeight: FontWeight.bold)),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFF0F172A),
+                                  side: const BorderSide(color: Color(0xFFCBD5E1)),
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
                               ),
                             ),
                         ],
@@ -192,43 +235,49 @@ class _ServiceDetailsDialogState extends State<ServiceDetailsDialog> {
                   ),
                 ),
 
-                // إذا كان هناك مغامر تم تعيينه وطالب الخدمة يرى بياناته
+                // إذا كان هناك مستخدم تم تعيينه وطالب الخدمة يرى بياناته
                 if (_currentRequest.assignedProviderName != null) ...[
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.amber.shade50,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.amber.shade300),
+                      color: const Color(0xFFFEF3C7).withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFFDE68A)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.handyman, color: Colors.amber, size: 20),
+                            Icon(Icons.handyman_rounded, color: Color(0xFFD97706), size: 19),
                             SizedBox(width: 8),
-                            Text('المغامر الذي قبل تقديم الخدمة:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                            Text(
+                              'المستخدم الذي قبل تقديم الخدمة:',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A)),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text('الاسم: ${_currentRequest.assignedProviderName}'),
-                        Text('المهنة: ${_currentRequest.assignedProviderProfession ?? 'مهني متخصص'}'),
-                        if (_currentRequest.assignedProviderAge != null) Text('العمر: ${_currentRequest.assignedProviderAge} سنة'),
+                        const SizedBox(height: 8),
+                        Text(
+                          'الاسم: ${_currentRequest.assignedProviderName}',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
+                        ),
+                        Text('المهنة: ${_currentRequest.assignedProviderProfession ?? 'مهني متخصص'}', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                        if (_currentRequest.assignedProviderAge != null) Text('العمر: ${_currentRequest.assignedProviderAge} سنة', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
                         if (_currentRequest.assignedProviderRating != null)
                           Row(
                             children: [
-                              const Icon(Icons.star_rounded, color: Colors.amber, size: 18),
+                              const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
                               const SizedBox(width: 4),
                               Text(
                                 'التقييم: ${_currentRequest.assignedProviderRating!.toStringAsFixed(1)} ★',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black87),
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0F172A)),
                               ),
                             ],
                           ),
-                        Text('الهاتف: ${_currentRequest.assignedProviderPhone}'),
-                        const SizedBox(height: 8),
+                        Text('الهاتف: ${_currentRequest.assignedProviderPhone}', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                        const SizedBox(height: 10),
                         ElevatedButton.icon(
                           onPressed: () {
                             if (_currentRequest.assignedProviderPhone != null) {
@@ -236,8 +285,14 @@ class _ServiceDetailsDialogState extends State<ServiceDetailsDialog> {
                             }
                           },
                           icon: const Icon(Icons.phone, size: 16),
-                          label: const Text('الاتصال بالمغامر'),
-                          style: ElevatedButton.styleFrom(backgroundColor: Colors.amber.shade900, foregroundColor: Colors.white),
+                          label: const Text('الاتصال بالمستخدم', style: TextStyle(fontWeight: FontWeight.bold)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0F172A),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
                         ),
                       ],
                     ),
@@ -248,15 +303,17 @@ class _ServiceDetailsDialogState extends State<ServiceDetailsDialog> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.amber.shade50,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.amber.shade200),
+                    color: const Color(0xFFFFFBEB),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFFDE68A)),
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.lock_outline, color: Colors.amber, size: 22),
+                      Icon(Icons.lock_outline_rounded, color: Color(0xFFD97706), size: 20),
                       SizedBox(width: 10),
-                      Expanded(child: Text('موقع العميل الدقيق ورقم هاتفه محميان. عند موافقتك على تقديم الخدمة سيتم كشفهما فوراً لتتواصل معه.', style: TextStyle(fontSize: 12))),
+                      Expanded(
+                        child: Text('موقع العميل الدقيق ورقم هاتفه محميان. عند موافقتك على تقديم الخدمة سيتم كشفهما فوراً لتتواصل معه.', style: TextStyle(fontSize: 12, color: Color(0xFF92400E), height: 1.3)),
+                      ),
                     ],
                   ),
                 ),
@@ -265,12 +322,13 @@ class _ServiceDetailsDialogState extends State<ServiceDetailsDialog> {
                 ElevatedButton(
                   onPressed: _isAccepting ? null : _handleAccept,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.shade900,
+                    backgroundColor: const Color(0xFF0F172A),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    elevation: 0,
                   ),
-                  child: _isAccepting ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : const Text('أوافق على تقديم هذه الخدمة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: _isAccepting ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : const Text('قبول هذه المهمة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ],
               const SizedBox(height: 14),

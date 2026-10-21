@@ -88,7 +88,7 @@ class ServiceRequestModel {
   final double? assignedProviderRating;
 
   // Rating & Completion confirmation from client
-  final double? clientRating; // تقييم العميل للمغامر (1 إلى 5 نجوم)
+  final double? clientRating; // تقييم العميل للمستخدم (1 إلى 5 نجوم)
   final String? clientReview; // رأي أو تعليق العميل
   final bool isClientConfirmed; // هل أكد العميل تمام الخدمة؟
 

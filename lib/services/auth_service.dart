@@ -29,7 +29,7 @@ class AuthService {
     return null;
   }
 
-  /// تسجيل حساب مغامر / مهني جديد في ثوانٍ مع الموافقة عليه
+  /// تسجيل حساب مستخدم / مهني جديد في ثوانٍ مع الموافقة عليه
   Future<UserModel> registerCraftsman({required String name, required String phone, required String profession, required int age, required String password, GeoPoint? location}) async {
     final existing = await _usersCollection.where('phone', isEqualTo: phone.trim()).limit(1).get();
 
@@ -61,6 +61,9 @@ class AuthService {
   Future<void> logout() async {
     await LocalStorageService.clearSession();
   }
+
+  /// الاسم البديل لتسجيل الخروج
+  Future<void> signOut() => logout();
 
   /// استرجاع بيانات المستخدم الحالي المسجل
   Future<UserModel?> getCurrentUser() async {

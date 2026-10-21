@@ -33,19 +33,21 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF7F8FA),
       appBar: AppBar(
-        title: const Text('متابعة حالة الخدمات والأعمال', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.blue.shade900,
+        title: const Text('متابعة حالة الخدمات والأعمال', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        backgroundColor: const Color(0xFF0F172A),
         foregroundColor: Colors.white,
+        elevation: 0,
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: Colors.amber,
-          labelColor: Colors.amber,
-          unselectedLabelColor: Colors.white70,
+          indicatorColor: const Color(0xFFF59E0B),
+          labelColor: const Color(0xFFF59E0B),
+          unselectedLabelColor: const Color(0xFF94A3B8),
           tabs: const [
-            Tab(icon: Icon(Icons.pending_actions, size: 20), text: 'طلباتي الجارية / المطلوبة'),
+            Tab(icon: Icon(Icons.pending_actions, size: 20), text: 'طلباتي الجارية'),
             Tab(icon: Icon(Icons.task_alt, size: 20), text: 'طلباتي المكتملة'),
-            Tab(icon: Icon(Icons.handyman, size: 20), text: 'أعمالي السابقة كمغامر ✅'),
+            Tab(icon: Icon(Icons.handyman, size: 20), text: 'أعمالي المنجزة'),
           ],
         ),
       ),
@@ -58,7 +60,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
           // 2. طلباتي التي تم إنجازها والانتهاء منها وتقييمها
           _buildClientCompletedRequestsTab(),
 
-          // 3. الأعمال السابقة التي قدمت عليها كمغامر وأنهيتها مع التقييمات
+          // 3. الأعمال السابقة التي قدمت عليها كمستخدم وأنهيتها مع التقييمات
           _buildProviderCompletedJobsTab(),
         ],
       ),
@@ -145,7 +147,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
     );
   }
 
-  // تبويب 3: الأعمال التي قدمت عليها كمغامر وأنهيتها
+  // تبويب 3: الأعمال التي قدمت عليها كمستخدم وأنهيتها
   Widget _buildProviderCompletedJobsTab() {
     return StreamBuilder<List<ServiceRequestModel>>(
       stream: _requestService.streamProviderCompletedRequests(widget.currentUser.id),
@@ -163,7 +165,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
               children: [
                 Icon(Icons.handyman_outlined, size: 65, color: Colors.grey.shade400),
                 const SizedBox(height: 14),
-                const Text('لا توجد أعمال منجزة كمغامر حتى الآن', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                const Text('لا توجد أعمال منجزة كمستخدم حتى الآن', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 32),
@@ -208,15 +210,16 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
     if (isStillLooking) statusColor = Colors.teal;
     if (isAssigned && !isWaitingConfirmation && !isCompleted) statusColor = Colors.indigo;
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
-      elevation: isWaitingConfirmation || isWaitingMyApproval ? 3 : 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: isWaitingConfirmation ? Colors.amber.shade600 : (isWaitingMyApproval ? Colors.orange.shade400 : Colors.grey.shade200), width: isWaitingConfirmation || isWaitingMyApproval ? 2 : 1),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: isWaitingConfirmation ? const Color(0xFFF59E0B) : (isWaitingMyApproval ? const Color(0xFFFB923C) : const Color(0xFFE2E8F0)), width: isWaitingConfirmation || isWaitingMyApproval ? 1.5 : 1),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10, offset: const Offset(0, 3))],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(18.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -225,7 +228,10 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(req.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    req.title,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                  ),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -323,9 +329,9 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
                 children: [
                   Text('السعر: ${(req.adminApprovedPrice ?? req.suggestedBudget).toStringAsFixed(0)} ${req.effectiveCurrency}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                   if (isStillLooking)
-                    const Text('⏳ ما زال مطلوباً (بانتظار قبول مغامر)', style: TextStyle(color: Colors.teal, fontSize: 12))
+                    const Text('⏳ ما زال مطلوباً (بانتظار قبول مستخدم)', style: TextStyle(color: Colors.teal, fontSize: 12))
                   else if (isPendingAdmin)
-                    const Text('⏳ قيد تدقيق الإدارة', style: TextStyle(color: Colors.blue, fontSize: 12))
+                    Text('⏳ قيد تدقيق الإدارة', style: TextStyle(color: Colors.blue, fontSize: 12))
                   else if (isCompleted)
                     const Text(
                       'مكتملة ومُنجزة ✓',
@@ -360,11 +366,11 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
                   ),
 
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.blue.shade200),
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
                   child: Column(
                     children: [
@@ -372,26 +378,35 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
                         children: [
                           Container(
                             padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(color: Colors.blue.shade100, shape: BoxShape.circle),
-                            child: const Icon(Icons.handyman, color: Colors.blue, size: 24),
+                            decoration: const BoxDecoration(color: Color(0xFFE2E8F0), shape: BoxShape.circle),
+                            child: const Icon(Icons.handyman_rounded, color: Color(0xFF0F172A), size: 20),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('المغامر: ${req.assignedProviderName}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                                Text('المهنة: ${req.assignedProviderProfession ?? 'مهني متخصص'}', style: TextStyle(fontSize: 12, color: Colors.grey.shade700)),
-                                if (req.assignedProviderPhone != null) Text('الهاتف: ${req.assignedProviderPhone}', style: const TextStyle(fontSize: 12)),
+                                Text(
+                                  'المستخدم: ${req.assignedProviderName}',
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                                ),
+                                Text('المهنة: ${req.assignedProviderProfession ?? 'مهني متخصص'}', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                                if (req.assignedProviderPhone != null) Text('الهاتف: ${req.assignedProviderPhone}', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
                               ],
                             ),
                           ),
                           if (req.assignedProviderPhone != null)
                             ElevatedButton.icon(
                               onPressed: () => ExternalLauncher.makePhoneCall(req.assignedProviderPhone!),
-                              icon: const Icon(Icons.call, size: 16),
-                              label: const Text('اتصال'),
-                              style: ElevatedButton.styleFrom(backgroundColor: Colors.green.shade700, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6)),
+                              icon: const Icon(Icons.call, size: 15),
+                              label: const Text('اتصال', style: TextStyle(fontWeight: FontWeight.bold)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF10B981),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
                             ),
                         ],
                       ),
@@ -408,12 +423,13 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
                                 builder: (ctx) => RateProviderDialog(request: req, onRated: () => setState(() {})),
                               );
                             },
-                            icon: const Icon(Icons.star, color: Colors.amber, size: 18),
-                            label: const Text('تأكيد تمام الخدمة وتقييم الفني ⭐', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                            icon: const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 18),
+                            label: const Text('تأكيد تمام الخدمة وتقييم الفني ⭐', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green.shade700,
+                              backgroundColor: const Color(0xFF0F172A),
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(vertical: 11),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                           ),
@@ -492,19 +508,20 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
     );
   }
 
-  // كرت العمل المنجز كمغامر
+  // كرت العمل المنجز كمستخدم
   Widget _buildProviderCompletedJobCard(ServiceRequestModel req) {
     final price = req.finalPrice ?? req.adminApprovedPrice ?? req.suggestedBudget;
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.green.shade200),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10, offset: const Offset(0, 3))],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(18.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -512,23 +529,26 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(req.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    req.title,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                  ),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.green.shade50,
+                    color: const Color(0xFFECFDF5),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.green.shade300),
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.check_circle, color: Colors.green, size: 14),
+                      Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 14),
                       SizedBox(width: 4),
                       Text(
                         'منجزة ومستلمة ✅',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.green),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF059669)),
                       ),
                     ],
                   ),
@@ -536,38 +556,38 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
               ],
             ),
             const SizedBox(height: 6),
-            Text('التصنيف: ${req.category}  |  العميل: ${req.clientName}', style: TextStyle(fontSize: 12, color: Colors.grey.shade700)),
-            if (req.addressTitle.isNotEmpty) Text('الموقع: ${req.addressTitle}', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+            Text('التصنيف: ${req.category}  |  العميل: ${req.clientName}', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+            if (req.addressTitle.isNotEmpty) Text('الموقع: ${req.addressTitle}', style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
 
             // تقييم العميل الممنوح للفني
             if (req.clientRating != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.amber.shade50,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.amber.shade200),
+                  color: const Color(0xFFFEF3C7).withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFDE68A)),
                 ),
                 child: Row(
                   children: [
                     Row(
                       children: List.generate(5, (i) {
                         final filled = (i + 1) <= req.clientRating!.round();
-                        return Icon(filled ? Icons.star_rounded : Icons.star_outline_rounded, color: Colors.amber.shade700, size: 17);
+                        return Icon(filled ? Icons.star_rounded : Icons.star_outline_rounded, color: const Color(0xFFF59E0B), size: 17);
                       }),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'تقييم العميل: ${req.clientRating!.toStringAsFixed(0)} / 5 نجوم',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.amber.shade900),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFFB45309)),
                     ),
                     if (req.clientReview != null && req.clientReview!.isNotEmpty) ...[
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           '"${req.clientReview}"',
-                          style: TextStyle(fontSize: 11, color: Colors.grey.shade800, fontStyle: FontStyle.italic),
+                          style: const TextStyle(fontSize: 11, color: Color(0xFF475569), fontStyle: FontStyle.italic),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -577,21 +597,21 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> with SingleTickerPr
               ),
             ],
 
-            const Divider(height: 16),
+            const Divider(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.account_balance_wallet, color: Colors.green, size: 20),
+                    const Icon(Icons.account_balance_wallet_outlined, color: Color(0xFF10B981), size: 19),
                     const SizedBox(width: 6),
                     Text(
                       'الأجر المستحق: ${price.toStringAsFixed(0)} ${req.effectiveCurrency}',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.green.shade900),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF059669)),
                     ),
                   ],
                 ),
-                Text(req.completedAt != null ? '${req.completedAt!.year}/${req.completedAt!.month}/${req.completedAt!.day}' : '${req.createdAt.year}/${req.createdAt.month}/${req.createdAt.day}', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                Text(req.completedAt != null ? '${req.completedAt!.year}/${req.completedAt!.month}/${req.completedAt!.day}' : '${req.createdAt.year}/${req.createdAt.month}/${req.createdAt.day}', style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
               ],
             ),
           ],

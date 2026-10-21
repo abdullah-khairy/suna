@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/service_request_model.dart';
 import '../models/user_model.dart';
@@ -88,7 +87,7 @@ class RequestService {
         await _notificationService.sendNotification(
           userId: req.clientId,
           title: 'تم قبول طلبك! 🎉',
-          body: 'قام الفني ${provider.name} (${provider.profession.isNotEmpty ? provider.profession : "مغامر"}) بقبول طلبك "${req.title}". يمكنك الآن التواصل معه مباشرة.',
+          body: 'قام الفني ${provider.name} (${provider.profession.isNotEmpty ? provider.profession : "مستخدم"}) بقبول طلبك "${req.title}". يمكنك الآن التواصل معه مباشرة.',
           type: 'accepted',
           relatedRequestId: requestId,
         );
@@ -134,7 +133,7 @@ class RequestService {
     } catch (_) {}
   }
 
-  /// 8. العميل: تأكيد تمام الخدمة وتقييم المغامر (مع احتساب النجوم والأرباح)
+  /// 8. العميل: تأكيد تمام الخدمة وتقييم المستخدم (مع احتساب النجوم والأرباح)
   Future<void> clientConfirmAndRateService({
     required String requestId,
     required String providerId,
@@ -220,7 +219,7 @@ class RequestService {
     // إشعار العميل بإتمام الخدمة
     if (req != null) {
       try {
-        await _notificationService.sendNotification(userId: req.clientId, title: 'تم إتمام خدمتك بنجاح ✅', body: 'قام الفني بإنجاز خدمة "${req.title}". نسعد بتقييمك لتجربتك مع النقابة!', type: 'completed', relatedRequestId: requestId);
+        await _notificationService.sendNotification(userId: req.clientId, title: 'تم إتمام خدمتك بنجاح ✅', body: 'قام الفني بإنجاز خدمة "${req.title}". نسعد بتقييمك لتجربتك مع Hiring!', type: 'completed', relatedRequestId: requestId);
       } catch (_) {}
     }
   }
@@ -263,6 +262,59 @@ class RequestService {
   /// متابعة عدد الطلبات التي تنتظر تأكيد وتقييم العميل
   Stream<int> streamPendingConfirmationCount(String clientId) {
     return _requestsCollection.where('clientId', isEqualTo: clientId).where('status', isEqualTo: RequestStatus.waitingClientConfirmation.name).snapshots().map((snapshot) => snapshot.docs.length);
+  }
+
+  /// حذف طلب أو مهمة بواسطة الأدمن
+  Future<void> adminDeleteRequest(String requestId) async {
+    await _requestsCollection.doc(requestId).delete();
+  }
+
+  /// إنشاء ونشر مهمة أو وظيفة خارجية من السوشيال ميديا بواسطة الأدمن
+  Future<ServiceRequestModel> createSocialQuestByAdmin({
+    required String title,
+    required String category,
+    required String clientName,
+    required String clientPhone,
+    required String addressTitle,
+    required String description,
+    required double budget,
+    required String currency,
+    required String country,
+    required String adminId,
+    String? sourcePlatform,
+    bool publishDirectly = true,
+  }) async {
+    final docRef = _requestsCollection.doc();
+    final newRequest = ServiceRequestModel(
+      id: docRef.id,
+      clientId: adminId.isNotEmpty ? adminId : 'admin_social_job',
+      clientName: clientName.isNotEmpty ? clientName : 'إعلان توظيف خارجي',
+      clientPhone: clientPhone,
+      addressTitle: addressTitle,
+      category: category,
+      title: title,
+      description: description,
+      suggestedBudget: budget,
+      adminApprovedPrice: budget > 0 ? budget : null,
+      currency: currency,
+      country: country,
+      adminNotes: (sourcePlatform != null && sourcePlatform.isNotEmpty) ? 'المصدر: $sourcePlatform' : 'مهمة مضافة بواسطة الإدارة',
+      isModifiedByAdmin: false,
+      status: publishDirectly ? RequestStatus.published : RequestStatus.pendingAdmin,
+      createdAt: DateTime.now(),
+    );
+
+    await docRef.set(newRequest.toMap());
+    return newRequest;
+  }
+
+  /// جلب كافة المهام المنشورة في لوحة الإدارة
+  Stream<List<ServiceRequestModel>> streamAllPublishedRequestsForAdmin() {
+    return _requestsCollection.where('status', isEqualTo: RequestStatus.published.name).snapshots().map((snapshot) {
+      final list = snapshot.docs.map((doc) => ServiceRequestModel.fromFirestore(doc)).toList();
+      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return list;
+    });
   }
 
   // /// استيراد وزرع الطلبات الحقيقية للخدمات (48+ طلب من مؤسسات وشركات وعملاء حقيقيين) في فايربيز (Batch Write)

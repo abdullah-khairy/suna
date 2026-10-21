@@ -123,16 +123,19 @@ class _AppAdBannerState extends State<AppAdBanner> {
 
   Widget _buildWebAdSenseView() {
     final screenWidth = MediaQuery.of(context).size.width;
-    double adWidth = (screenWidth > 768) ? 728 : (screenWidth - 32).clamp(300, 468);
-    double adHeight = (screenWidth > 768) ? 90 : 60;
+    final bool isInFeed = widget.placement == AdPlacement.feedInline;
+
+    final double adWidth = (screenWidth > 768) ? 728 : (screenWidth - 32).clamp(300, 500);
+    final double adHeight = isInFeed ? 140 : ((screenWidth > 768) ? 90 : 60);
 
     return _wrapAdWithContainer(
       child: buildAdSenseWebContainer(
         clientId: AdService.adSenseClientId,
-        slotId: AdService.adSenseBannerSlotId,
+        slotId: isInFeed ? AdService.adSenseInFeedSlotId : AdService.adSenseBannerSlotId,
+        layoutKey: isInFeed ? AdService.adSenseInFeedLayoutKey : null,
         width: adWidth,
         height: adHeight,
-        isTestMode: AdService.isTestMode,
+        isTestMode: AdService.isAdSenseTestMode,
       ),
     );
   }

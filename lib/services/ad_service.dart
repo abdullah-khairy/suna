@@ -11,9 +11,13 @@ class AdService {
   static bool isAdsEnabled = true;
 
   /// معرفات حساب Google AdSense للويب
-  /// قم باستبدالها بمعرفاتك الحقيقية من لوحة تحكم AdSense
-  static const String adSenseClientId = 'pub-6005902291034766';
-  static const String adSenseBannerSlotId = 'f08c47fec0942fa0';
+  static const String adSenseClientId = 'ca-pub-6005902291034766';
+  static const String adSenseInFeedSlotId = '3312051782';
+  static const String adSenseInFeedLayoutKey = '-fb+5w+4e-db+86';
+  static const String adSenseBannerSlotId = '3312051782';
+
+  /// تفعيل الإعلانات الحقيقية في AdSense (تم ضبطها على false لعرض إعلاناتك الحقيقية)
+  static const bool isAdSenseTestMode = false;
 
   /// معرفات Google AdMob للموبايل
   /// معرفات الاختبار الرسمية من Google (تضمن عدم إيقاف الحساب أثناء التطوير والتجربة)
@@ -25,7 +29,7 @@ class AdService {
   static const String androidProductionBannerId = 'ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY';
   static const String iosProductionBannerId = 'ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ';
 
-  /// تحديد ما إذا كان التطبيق في وضع التجربة (Test Mode)
+  /// تحديد ما إذا كان تطبيق الموبايل في وضع التجربة
   static const bool isTestMode = true;
 
   /// الحصول على معرّف وحدة البانر المناسب للمنصة الحالية

@@ -4,19 +4,20 @@ import 'package:web/web.dart' as web;
 
 int _adSenseViewCounter = 0;
 
-Widget buildAdSenseWebContainer({required String clientId, required String slotId, required double width, required double height, required bool isTestMode}) {
+Widget buildAdSenseWebContainer({required String clientId, required String slotId, String? layoutKey, required double width, required double height, required bool isTestMode}) {
   if (isTestMode) {
     return _buildTestAdSenseCard(width: width, height: height, slotId: slotId);
   }
 
-  return _AdSenseWebContainer(clientId: clientId, slotId: slotId, width: width, height: height);
+  return _AdSenseWebContainer(clientId: clientId, slotId: slotId, layoutKey: layoutKey, width: width, height: height);
 }
 
 class _AdSenseWebContainer extends StatefulWidget {
-  const _AdSenseWebContainer({required this.clientId, required this.slotId, required this.width, required this.height});
+  const _AdSenseWebContainer({required this.clientId, required this.slotId, this.layoutKey, required this.width, required this.height});
 
   final String clientId;
   final String slotId;
+  final String? layoutKey;
   final double width;
   final double height;
 
@@ -48,10 +49,22 @@ class _AdSenseWebContainerState extends State<_AdSenseWebContainer> {
 
     final ad = web.document.createElement('ins') as web.HTMLElement;
     ad.className = 'adsbygoogle';
-    ad.style
-      ..display = 'inline-block'
-      ..width = '${widget.width.toInt()}px'
-      ..height = '${widget.height.toInt()}px';
+
+    // إعدادات إعلان داخل الخلاصة (In-Feed Fluid Ad) أو البانر العادي
+    if (widget.layoutKey != null && widget.layoutKey!.isNotEmpty) {
+      ad.style
+        ..display = 'block'
+        ..width = '100%';
+      ad.setAttribute('data-ad-format', 'fluid');
+      ad.setAttribute('data-ad-layout-key', widget.layoutKey!);
+    } else {
+      ad.style
+        ..display = 'inline-block'
+        ..width = '${widget.width.toInt()}px'
+        ..height = '${widget.height.toInt()}px';
+      ad.setAttribute('data-ad-format', 'auto');
+    }
+
     ad.setAttribute('data-ad-client', widget.clientId);
     ad.setAttribute('data-ad-slot', widget.slotId);
     container.append(ad);
@@ -60,10 +73,12 @@ class _AdSenseWebContainerState extends State<_AdSenseWebContainer> {
   }
 
   void _onPlatformViewCreated(int viewId) {
-    final pushScript = web.document.createElement('script') as web.HTMLScriptElement;
-    pushScript.text = '(window.adsbygoogle = window.adsbygoogle || []).push({});';
-    web.document.body!.append(pushScript);
-    pushScript.remove();
+    try {
+      final pushScript = web.document.createElement('script') as web.HTMLScriptElement;
+      pushScript.text = '(window.adsbygoogle = window.adsbygoogle || []).push({});';
+      web.document.body?.append(pushScript);
+      pushScript.remove();
+    } catch (_) {}
   }
 
   void _ensureAdSenseScript(String clientId) {
@@ -112,7 +127,7 @@ Widget _buildTestAdSenseCard({required double width, required double height, req
           ),
         ),
         const SizedBox(width: 10),
-        const Icon(Icons.ads_click, color: Colors.blue, size: 20),
+        Icon(Icons.ads_click, color: Colors.blue, size: 20),
         const SizedBox(width: 8),
         Expanded(
           child: Text(

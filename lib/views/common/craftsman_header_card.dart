@@ -66,11 +66,11 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
     if (user != null) {
       return Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          gradient: LinearGradient(colors: [Colors.blue.shade900, Colors.indigo.shade800], begin: Alignment.topLeft, end: Alignment.bottomRight),
-          boxShadow: [BoxShadow(color: Colors.blue.shade900.withValues(alpha: 0.25), blurRadius: 10, offset: const Offset(0, 4))],
+          gradient: const LinearGradient(colors: [Color(0xFF0F172A), Color(0xFF1E293B)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [BoxShadow(color: const Color(0xFF0F172A).withValues(alpha: 0.15), blurRadius: 16, offset: const Offset(0, 6))],
         ),
         child: Column(
           children: [
@@ -78,10 +78,10 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
               children: [
                 CircleAvatar(
                   radius: 26,
-                  backgroundColor: Colors.amber,
+                  backgroundColor: const Color(0xFFF59E0B),
                   child: Text(
                     user.name.isNotEmpty ? user.name[0].toUpperCase() : 'ص',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.blue.shade900),
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -100,36 +100,40 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.circular(8)),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                            ),
                             child: const Text(
                               'معتمد ومفعل',
-                              style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: Color(0xFF34D399), fontSize: 10, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text('المهنة: ${user.profession.isNotEmpty ? user.profession : 'فني عام'}  |  العمر: ${user.age} سنة', style: TextStyle(color: Colors.blue.shade100, fontSize: 13)),
+                      Text('المهنة: ${user.profession.isNotEmpty ? user.profession : 'فني عام'}  |  العمر: ${user.age} سنة', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13)),
                     ],
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.logout, color: Colors.white70, size: 20),
+                  icon: const Icon(Icons.logout, color: Color(0xFF94A3B8), size: 20),
                   tooltip: 'تسجيل خروج',
                   onPressed: widget.onLogout,
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
 
-            // شريط إحصائيات المغامر: عدد النجوم + عدد الخدمات المنجزة + رصيد المحفظة
+            // شريط إحصائيات المستخدم: عدد النجوم + عدد الخدمات المنجزة + رصيد المحفظة
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                color: Colors.white.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
               ),
               child: Row(
                 children: [
@@ -141,11 +145,11 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.star_rounded, color: Colors.amber, size: 19),
+                            const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 19),
                             const SizedBox(width: 4),
                             Text(
                               user.rating.toStringAsFixed(1),
-                              style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 15),
+                              style: const TextStyle(color: Color(0xFFF59E0B), fontWeight: FontWeight.bold, fontSize: 15),
                             ),
                           ],
                         ),
@@ -154,70 +158,70 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(5, (i) {
                             final filled = (i + 1) <= user.rating.round();
-                            return Icon(filled ? Icons.star_rounded : Icons.star_outline_rounded, color: Colors.amber, size: 14);
+                            return Icon(filled ? Icons.star_rounded : Icons.star_outline_rounded, color: const Color(0xFFF59E0B), size: 13);
                           }),
                         ),
                         const SizedBox(height: 2),
-                        Text('${user.ratingsCount} تقييم', style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 10)),
+                        Text('${user.ratingsCount} تقييم', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 10)),
                       ],
                     ),
                   ),
 
-                  Container(width: 1, height: 42, color: Colors.white24),
+                  Container(width: 1, height: 42, color: Colors.white12),
 
                   // 2. عدد الخدمات التي قام بها
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.verified_outlined, color: Colors.greenAccent, size: 19),
+                        const Icon(Icons.verified_rounded, color: Color(0xFF10B981), size: 19),
                         const SizedBox(height: 2),
                         Text(
                           '${user.completedTasksCount} خدمة',
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                         const SizedBox(height: 2),
-                        Text('أنجزت بنجاح', style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 10)),
+                        Text('أنجزت بنجاح', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 10)),
                       ],
                     ),
                   ),
 
-                  Container(width: 1, height: 42, color: Colors.white24),
+                  Container(width: 1, height: 42, color: Colors.white12),
 
                   // 3. رصيد المحفظة
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.account_balance_wallet_outlined, color: Colors.amber, size: 19),
+                        const Icon(Icons.account_balance_wallet_outlined, color: Color(0xFFF59E0B), size: 19),
                         const SizedBox(height: 2),
                         Text(
                           '${user.walletBalance.toStringAsFixed(0)} ${CurrencyHelper.resolveCurrency(location: user.location, phone: user.phone)}',
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                         const SizedBox(height: 2),
-                        Text('المحفظة', style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 10)),
+                        Text('المحفظة', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 10)),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.check_circle, color: Colors.greenAccent, size: 16),
+                    const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 16),
                     const SizedBox(width: 6),
-                    Text('جاهز لاستقبال طلبات منطقتك', style: TextStyle(color: Colors.blue.shade100, fontSize: 12)),
+                    const Text('جاهز لاستقبال مهام منطقتك', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12)),
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(8)),
                   child: const Text(
                     'حساب مهني موثق ✓',
                     style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
@@ -234,12 +238,12 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
     if (user != null && user.role == UserRole.provider && user.isApproved == false) {
       return Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.blue.shade200, width: 1.5),
-          boxShadow: [BoxShadow(color: Colors.blue.shade100.withValues(alpha: 0.5), blurRadius: 10, offset: const Offset(0, 4))],
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4))],
         ),
         child: Form(
           key: _formKey,
@@ -249,23 +253,27 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(10)),
-                    child: Icon(Icons.handyman, color: Colors.blue.shade900, size: 24),
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(12)),
+                    child: const Icon(Icons.handyman_rounded, color: Color(0xFFD97706), size: 24),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('انضم الي نقابه المغامرين وابدأ بتقديم خدماتك', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                        Text('سجل بياناتك في ثوانٍ لتبدأ بقبول طلبات الخدمات في منطقتك', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                        Text(
+                          'انضم إلى نقابة المستخدمين وابدأ بتقديم خدماتك',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                        ),
+                        SizedBox(height: 2),
+                        Text('سجل بياناتك في ثوانٍ لتبدأ بقبول طلبات الخدمات في منطقتك', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                       ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
 
               // صف الاسم والعمر
               Row(
@@ -274,7 +282,21 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
                     flex: 3,
                     child: TextFormField(
                       controller: _nameController,
-                      decoration: const InputDecoration(labelText: 'اسمك', hintText: 'مثال: أبو أحمد', isDense: true, border: OutlineInputBorder()),
+                      decoration: InputDecoration(
+                        labelText: 'اسمك',
+                        hintText: 'مثال: أبو أحمد',
+                        isDense: true,
+                        filled: true,
+                        fillColor: const Color(0xFFF8FAFC),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                      ),
                       validator: (v) => v == null || v.isEmpty ? 'مطلوب' : null,
                     ),
                   ),
@@ -284,13 +306,26 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
                     child: TextFormField(
                       controller: _ageController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'عمرك', isDense: true, border: OutlineInputBorder()),
+                      decoration: InputDecoration(
+                        labelText: 'عمرك',
+                        isDense: true,
+                        filled: true,
+                        fillColor: const Color(0xFFF8FAFC),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                      ),
                       validator: (v) => v == null || v.isEmpty ? 'مطلوب' : null,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
 
               // صف المهنة ورقم الهاتف
               Row(
@@ -299,7 +334,20 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
                     flex: 3,
                     child: DropdownButtonFormField<String>(
                       initialValue: _selectedProfession,
-                      decoration: const InputDecoration(labelText: 'مهنتك', isDense: true, border: OutlineInputBorder()),
+                      decoration: InputDecoration(
+                        labelText: 'مهنتك',
+                        isDense: true,
+                        filled: true,
+                        fillColor: const Color(0xFFF8FAFC),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                      ),
                       items: ServiceCategory.defaultCategories.map((c) {
                         return DropdownMenuItem(
                           value: c.name,
@@ -317,23 +365,38 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
                     child: TextFormField(
                       controller: _phoneController,
                       keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(labelText: 'رقم هاتفك', hintText: '05xxxxxxxx', isDense: true, border: OutlineInputBorder()),
+                      decoration: InputDecoration(
+                        labelText: 'رقم هاتفك',
+                        hintText: '05xxxxxxxx',
+                        isDense: true,
+                        filled: true,
+                        fillColor: const Color(0xFFF8FAFC),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                      ),
                       validator: (v) => v == null || v.isEmpty ? 'مطلوب' : null,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
 
               ElevatedButton(
                 onPressed: _isSubmitting ? null : _submitRegistration,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.shade900,
+                  backgroundColor: const Color(0xFF0F172A),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  elevation: 0,
                 ),
-                child: _isSubmitting ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : const Text('تسجيل واعتماد حسابي للتقديم على الخدمات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                child: _isSubmitting ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : const Text('تسجيل واعتماد حسابي للبدء بالمهام', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
               ),
             ],
           ),

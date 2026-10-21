@@ -52,6 +52,14 @@ class UserModel {
   final bool isApproved;         // هل تمت الموافقة على حسابه من الإدارة؟
   final DateTime createdAt;
 
+  final String avatarUrl;        // رابط الصورة الشخصية (من Supabase أو غيرها)
+  final String city;             // المدينة أو المنطقة (مثل: القاهرة، الإسكندرية، الرياض)
+  final List<String> skills;     // المهارات والتقنيات (مثل: أوتوكاد، فلاتر، تشطيبات)
+  final String specialtyCategory;// التصنيف الرئيسي: workers, engineers, programmers, artists...
+  final int experienceYears;     // سنوات الخبرة
+  final String aboutBio;         // نبذة تفصيلية عن الخبرات والشهادات
+  final double hourlyRate;       // الأجر المقدر أو اليومية
+
   const UserModel({
     required this.id,
     required this.name,
@@ -69,6 +77,13 @@ class UserModel {
     this.isAvailable = true,
     this.isApproved = true, // مفعل افتراضياً لتسهيل التجربة
     required this.createdAt,
+    this.avatarUrl = '',
+    this.city = '',
+    this.skills = const [],
+    this.specialtyCategory = '',
+    this.experienceYears = 3,
+    this.aboutBio = '',
+    this.hourlyRate = 0.0,
   });
 
   bool get isProvider => role == UserRole.provider;
@@ -100,6 +115,13 @@ class UserModel {
       createdAt: map['createdAt'] is Timestamp
           ? (map['createdAt'] as Timestamp).toDate()
           : DateTime.now(),
+      avatarUrl: map['avatarUrl'] ?? map['photoUrl'] ?? '',
+      city: map['city'] ?? map['address'] ?? '',
+      skills: (map['skills'] is List) ? List<String>.from(map['skills']) : [],
+      specialtyCategory: map['specialtyCategory'] ?? '',
+      experienceYears: (map['experienceYears'] is num) ? (map['experienceYears'] as num).toInt() : 3,
+      aboutBio: map['aboutBio'] ?? map['bio'] ?? '',
+      hourlyRate: (map['hourlyRate'] is num) ? (map['hourlyRate'] as num).toDouble() : 0.0,
     );
   }
 
@@ -122,6 +144,13 @@ class UserModel {
       'isAvailable': isAvailable,
       'isApproved': isApproved,
       'createdAt': Timestamp.fromDate(createdAt),
+      'avatarUrl': avatarUrl,
+      'city': city,
+      'skills': skills,
+      'specialtyCategory': specialtyCategory,
+      'experienceYears': experienceYears,
+      'aboutBio': aboutBio,
+      'hourlyRate': hourlyRate,
     };
   }
 
@@ -142,6 +171,13 @@ class UserModel {
     bool? isAvailable,
     bool? isApproved,
     DateTime? createdAt,
+    String? avatarUrl,
+    String? city,
+    List<String>? skills,
+    String? specialtyCategory,
+    int? experienceYears,
+    String? aboutBio,
+    double? hourlyRate,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -160,6 +196,13 @@ class UserModel {
       isAvailable: isAvailable ?? this.isAvailable,
       isApproved: isApproved ?? this.isApproved,
       createdAt: createdAt ?? this.createdAt,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      city: city ?? this.city,
+      skills: skills ?? this.skills,
+      specialtyCategory: specialtyCategory ?? this.specialtyCategory,
+      experienceYears: experienceYears ?? this.experienceYears,
+      aboutBio: aboutBio ?? this.aboutBio,
+      hourlyRate: hourlyRate ?? this.hourlyRate,
     );
   }
 }

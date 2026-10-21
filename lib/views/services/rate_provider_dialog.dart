@@ -26,23 +26,28 @@ class _RateProviderDialogState extends State<RateProviderDialog> {
   }
 
   String _getRatingText(double rating) {
-    if (rating >= 5.0) return 'ممتاز جداً 🌟🌟🌟🌟🌟';
-    if (rating >= 4.0) return 'جيد جداً 👍';
-    if (rating >= 3.0) return 'جيد 👌';
-    if (rating >= 2.0) return 'مقبول 😐';
-    return 'ضعيف / غير راضٍ 👎';
+    if (rating >= 5.0) return 'خدمة ممتازة ومتقنة للغاية ⭐⭐⭐⭐⭐';
+    if (rating >= 4.0) return 'جيد جداً ومحترف 👍';
+    if (rating >= 3.0) return 'جيد والتزم بالموعد 👌';
+    if (rating >= 2.0) return 'مقبول مع بعض الملاحظات 😐';
+    return 'ضعيف / غير راضٍ عن الخدمة 👎';
   }
 
   Color _getRatingColor(double rating) {
-    if (rating >= 4.0) return Colors.amber.shade800;
-    if (rating >= 3.0) return Colors.orange.shade700;
-    return Colors.red.shade700;
+    if (rating >= 4.0) return const Color(0xFFD97706);
+    if (rating >= 3.0) return const Color(0xFFF59E0B);
+    return const Color(0xFFEF4444);
   }
 
   Future<void> _submitRating() async {
     final providerId = widget.request.assignedProviderId;
     if (providerId == null || providerId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لم يتم تحديد فني لهذا الطلب!'), backgroundColor: Colors.red));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('لم يتم تحديد فني لهذا الطلب!'),
+          backgroundColor: Color(0xFFEF4444),
+        ),
+      );
       return;
     }
 
@@ -51,16 +56,29 @@ class _RateProviderDialogState extends State<RateProviderDialog> {
     try {
       final price = widget.request.finalPrice ?? widget.request.adminApprovedPrice ?? widget.request.suggestedBudget;
 
-      await _requestService.clientConfirmAndRateService(requestId: widget.request.id, providerId: providerId, ratingStars: _selectedRating, review: _reviewController.text.trim(), finalPrice: price);
+      await _requestService.clientConfirmAndRateService(
+        requestId: widget.request.id,
+        providerId: providerId,
+        ratingStars: _selectedRating,
+        review: _reviewController.text.trim(),
+        finalPrice: price,
+      );
 
       if (mounted) {
         Navigator.pop(context, true);
         widget.onRated();
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('شكراً لك! تم تأكيد إتمام الخدمة وتقييم الفني بنجاح ⭐'), backgroundColor: Colors.green));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('شكراً لك! تم تأكيد إتمام الخدمة وتقييم الفني بنجاح ⭐'),
+            backgroundColor: Color(0xFF059669),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('حدث خطأ: $e'), backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('حدث خطأ: $e'), backgroundColor: const Color(0xFFEF4444)),
+        );
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -69,14 +87,15 @@ class _RateProviderDialogState extends State<RateProviderDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final providerName = widget.request.assignedProviderName ?? 'المغامر';
+    final providerName = widget.request.assignedProviderName ?? 'المستخدم';
     final profession = widget.request.assignedProviderProfession ?? 'مهني';
     final price = widget.request.finalPrice ?? widget.request.adminApprovedPrice ?? widget.request.suggestedBudget;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(22.0),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -86,54 +105,117 @@ class _RateProviderDialogState extends State<RateProviderDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('تأكيد تمام الخدمة وتقييم الفني', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                  IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF3C7),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.star_rounded, color: Color(0xFFD97706), size: 22),
+                      ),
+                      const SizedBox(width: 10),
+                      const Text(
+                        'تقييم وإتمام الخدمة',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                    ],
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                    onPressed: () => Navigator.pop(context),
+                  ),
                 ],
               ),
-              const Divider(),
-              const SizedBox(height: 8),
+              const Divider(height: 24),
 
               // كرت مختصر لبيانات الفني والخدمة
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.blue.shade200),
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 22,
-                      backgroundColor: Colors.blue.shade900,
-                      child: const Icon(Icons.person, color: Colors.white, size: 24),
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Center(
+                        child: Icon(Icons.person_rounded, color: Color(0xFFF59E0B), size: 24),
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(providerName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                          Text('المهنة: $profession  |  الخدمة: ${widget.request.title}', style: TextStyle(fontSize: 12, color: Colors.grey.shade700)),
+                          Text(
+                            providerName,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14.5,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'المهنة: $profession  •  ${widget.request.title}',
+                            style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ],
                       ),
                     ),
-                    Text(
-                      '${price.toStringAsFixed(0)} ${widget.request.effectiveCurrency}',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.green.shade800),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFECFDF5),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFA7F3D0)),
+                      ),
+                      child: Text(
+                        '${price.toStringAsFixed(0)} ${widget.request.effectiveCurrency}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          color: Color(0xFF059669),
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
               // رسالة السؤال
               const Center(
-                child: Text('كيف كانت تجربتك مع الفني؟', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                child: Text(
+                  'كيف كانت جودة وإتقان العمل؟',
+                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                ),
               ),
               const SizedBox(height: 4),
               const Center(
-                child: Text('تقييمك يساعد المغامرة المتميزين ويضمن جودة العمل', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                child: Text(
+                  'تقييمك الصادق يضمن حقوقك ويرفع كفاءة وموثوقية المنظومة',
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                ),
               ),
               const SizedBox(height: 14),
 
@@ -145,9 +227,12 @@ class _RateProviderDialogState extends State<RateProviderDialog> {
                   final isFilled = starValue <= _selectedRating;
 
                   return IconButton(
-                    iconSize: 38,
+                    iconSize: 40,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                    icon: Icon(isFilled ? Icons.star_rounded : Icons.star_outline_rounded, color: isFilled ? Colors.amber.shade700 : Colors.grey.shade400),
+                    icon: Icon(
+                      isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
+                      color: isFilled ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
+                    ),
                     onPressed: () {
                       setState(() => _selectedRating = starValue);
                     },
@@ -160,35 +245,62 @@ class _RateProviderDialogState extends State<RateProviderDialog> {
               Center(
                 child: Text(
                   _getRatingText(_selectedRating),
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: _getRatingColor(_selectedRating)),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: _getRatingColor(_selectedRating),
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
               // حقل التعليق الاختياري
               TextField(
                 controller: _reviewController,
                 maxLines: 3,
                 decoration: InputDecoration(
-                  labelText: 'رأيك أو تعليقك على أداء الفني (اختياري)',
-                  hintText: 'اكتب كلمة شكر أو ملاحظاتك حول سرعة وإتقان العمل...',
-                  hintStyle: const TextStyle(fontSize: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  prefixIcon: const Icon(Icons.rate_review_outlined),
+                  labelText: 'رأيك وملاحظاتك حول إنجاز العمل (اختياري)',
+                  hintText: 'اكتب كلمة تقدير أو ملاحظاتك حول السرعة والالتزام بالجودة...',
+                  hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                  filled: true,
+                  fillColor: const Color(0xFFF8FAFC),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFF0F172A), width: 1.5),
+                  ),
+                  prefixIcon: const Icon(Icons.rate_review_outlined, color: Color(0xFF64748B)),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
 
               // زر التأكيد والتقييم
               ElevatedButton.icon(
                 onPressed: _isSubmitting ? null : _submitRating,
-                icon: _isSubmitting ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.check_circle, size: 20),
-                label: Text(_isSubmitting ? 'جاري الاعتماد...' : 'تأكيد تمام الخدمة وإرسال التقييم ✅', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                icon: _isSubmitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Icon(Icons.check_circle_rounded, size: 20),
+                label: Text(
+                  _isSubmitting ? 'جاري الاعتماد...' : 'تأكيد تمام الخدمة واعتماد التقييم ✓',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5),
+                ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green.shade700,
+                  backgroundColor: const Color(0xFF0F172A),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  elevation: 0,
                 ),
               ),
             ],
