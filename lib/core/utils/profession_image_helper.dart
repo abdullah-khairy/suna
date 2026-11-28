@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class ProfessionImageHelper {
   // صور احترافية عالية الجودة ومجانية بدون حقوق ملكية (Unsplash Royalty-Free)
   // مصنفة بدقة لكل تخصص هندسي وبرمجي وفني وحرفي
@@ -150,5 +152,61 @@ class ProfessionImageHelper {
       default:
         return 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=80'; // ورش ومشاريع معمارية
     }
+  }
+}
+
+/// صورة دائرية للمحترف: صورته إن وجدت، وإلا صورة تعبّر عن مهنته.
+class ProfessionalAvatar extends StatelessWidget {
+  const ProfessionalAvatar({
+    super.key,
+    required this.name,
+    this.avatarUrl = '',
+    this.profession = '',
+    this.category = '',
+    this.radius = 24,
+    this.fallbackColor = const Color(0xFFF59E0B),
+    this.fallbackTextColor = const Color(0xFF0F172A),
+  });
+
+  final String name;
+  final String avatarUrl;
+  final String profession;
+  final String category;
+  final double radius;
+  final Color fallbackColor;
+  final Color fallbackTextColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final imageUrl = ProfessionImageHelper.getImageForProfession(
+      customAvatarUrl: avatarUrl,
+      profession: profession,
+      category: category,
+    );
+
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: fallbackColor,
+      child: ClipOval(
+        child: Image.network(
+          imageUrl,
+          width: radius * 2,
+          height: radius * 2,
+          fit: BoxFit.cover,
+          loadingBuilder: (context, child, progress) {
+            if (progress == null) return child;
+            return Center(child: CircularProgressIndicator(strokeWidth: 2, color: fallbackTextColor));
+          },
+          errorBuilder: (context, error, stack) {
+            return Center(
+              child: Text(
+                name.isNotEmpty ? name[0].toUpperCase() : 'م',
+                style: TextStyle(fontSize: radius * 0.85, fontWeight: FontWeight.bold, color: fallbackTextColor),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 }

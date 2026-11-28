@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/user_model.dart';
 import '../../models/category_model.dart';
 import '../../core/utils/currency_helper.dart';
+import '../../core/utils/profession_image_helper.dart';
 import '../../services/auth_service.dart';
 
 class CraftsmanHeaderCard extends StatefulWidget {
@@ -76,13 +77,12 @@ class _CraftsmanHeaderCardState extends State<CraftsmanHeaderCard> {
           children: [
             Row(
               children: [
-                CircleAvatar(
+                ProfessionalAvatar(
+                  name: user.name,
+                  avatarUrl: user.avatarUrl,
+                  profession: user.profession,
+                  category: user.specialtyCategory,
                   radius: 26,
-                  backgroundColor: const Color(0xFFF59E0B),
-                  child: Text(
-                    user.name.isNotEmpty ? user.name[0].toUpperCase() : 'ص',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(

@@ -27,11 +27,13 @@ class _AdSenseWebContainer extends StatefulWidget {
 
 class _AdSenseWebContainerState extends State<_AdSenseWebContainer> {
   late final String _viewType;
+  late final String _adElementId;
 
   @override
   void initState() {
     super.initState();
     _viewType = 'adsense-banner-${_adSenseViewCounter++}';
+    _adElementId = 'ins-$_viewType';
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) => _createAdElement());
   }
 
@@ -49,6 +51,7 @@ class _AdSenseWebContainerState extends State<_AdSenseWebContainer> {
 
     final ad = web.document.createElement('ins') as web.HTMLElement;
     ad.className = 'adsbygoogle';
+    ad.id = _adElementId;
 
     // إعدادات إعلان داخل الخلاصة (In-Feed Fluid Ad) أو البانر العادي
     if (widget.layoutKey != null && widget.layoutKey!.isNotEmpty) {
@@ -75,7 +78,7 @@ class _AdSenseWebContainerState extends State<_AdSenseWebContainer> {
   void _onPlatformViewCreated(int viewId) {
     try {
       final pushScript = web.document.createElement('script') as web.HTMLScriptElement;
-      pushScript.text = '(window.adsbygoogle = window.adsbygoogle || []).push({});';
+      pushScript.text = "var el=document.getElementById('$_adElementId'); if(el && !el.dataset.sunaAdPushed){ el.dataset.sunaAdPushed='1'; (window.adsbygoogle = window.adsbygoogle || []).push(el); }";
       web.document.body?.append(pushScript);
       pushScript.remove();
     } catch (_) {}

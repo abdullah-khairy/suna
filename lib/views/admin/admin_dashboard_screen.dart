@@ -5,6 +5,7 @@ import '../../models/user_model.dart';
 import '../../models/supplier_model.dart';
 import '../../services/request_service.dart';
 import '../../core/utils/external_launcher.dart';
+import '../../core/utils/profession_image_helper.dart';
 import 'admin_add_social_quest_sheet.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
@@ -547,7 +548,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
               margin: const EdgeInsets.symmetric(vertical: 6),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               child: ListTile(
-                leading: CircleAvatar(backgroundColor: const Color(0xFF0F172A), foregroundColor: Colors.amber, child: Text(user.name.isNotEmpty ? user.name[0] : 'ف')),
+                leading: ProfessionalAvatar(
+                  name: user.name,
+                  avatarUrl: user.avatarUrl,
+                  profession: user.profession,
+                  category: user.specialtyCategory,
+                  radius: 20,
+                  fallbackColor: const Color(0xFF0F172A),
+                  fallbackTextColor: Colors.amber,
+                ),
                 title: Text('${user.name} (${user.profession})', style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text('العمر: ${user.age} سنة | الهاتف: ${user.phone}'),
                 trailing: Switch(

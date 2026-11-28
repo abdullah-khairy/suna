@@ -5,11 +5,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../../../services/ad_service.dart';
 import 'ad_web_bridge.dart';
 
-enum AdPlacement {
-  feedInline,
-  bottomAnchor,
-  detailsBottom,
-}
+enum AdPlacement { feedInline, bottomAnchor, detailsBottom }
 
 /// ويدجت موحد لعرض إعلانات Google AdMob (على الموبايل) و Google AdSense (على الويب)
 /// مصمم ليكون أنيقاً وفي مواضع غير مزعجة للمستخدمين
@@ -18,12 +14,7 @@ class AppAdBanner extends StatefulWidget {
   final EdgeInsetsGeometry? margin;
   final bool showLabel;
 
-  const AppAdBanner({
-    super.key,
-    this.placement = AdPlacement.feedInline,
-    this.margin,
-    this.showLabel = true,
-  });
+  const AppAdBanner({super.key, this.placement = AdPlacement.feedInline, this.margin, this.showLabel = true});
 
   @override
   State<AppAdBanner> createState() => _AppAdBannerState();
@@ -51,7 +42,8 @@ class _AppAdBannerState extends State<AppAdBanner> {
       _bannerAd = BannerAd(
         adUnitId: adUnitId,
         size: widget.placement == AdPlacement.feedInline
-            ? AdSize.largeBanner // 320x100
+            ? AdSize
+                  .largeBanner // 320x100
             : AdSize.banner, // 320x50
         request: const AdRequest(),
         listener: BannerAdListener(
@@ -129,14 +121,7 @@ class _AppAdBannerState extends State<AppAdBanner> {
     final double adHeight = isInFeed ? 140 : ((screenWidth > 768) ? 90 : 60);
 
     return _wrapAdWithContainer(
-      child: buildAdSenseWebContainer(
-        clientId: AdService.adSenseClientId,
-        slotId: isInFeed ? AdService.adSenseInFeedSlotId : AdService.adSenseBannerSlotId,
-        layoutKey: isInFeed ? AdService.adSenseInFeedLayoutKey : null,
-        width: adWidth,
-        height: adHeight,
-        isTestMode: AdService.isAdSenseTestMode,
-      ),
+      child: buildAdSenseWebContainer(clientId: AdService.adSenseClientId, slotId: isInFeed ? AdService.adSenseInFeedSlotId : AdService.adSenseBannerSlotId, layoutKey: isInFeed ? AdService.adSenseInFeedLayoutKey : null, width: adWidth, height: adHeight, isTestMode: AdService.isAdSenseTestMode),
     );
   }
 
@@ -144,24 +129,12 @@ class _AppAdBannerState extends State<AppAdBanner> {
     final isBottomAnchor = widget.placement == AdPlacement.bottomAnchor;
 
     return Container(
-      margin: widget.margin ??
-          (isBottomAnchor
-              ? const EdgeInsets.only(top: 4, bottom: 4)
-              : const EdgeInsets.symmetric(vertical: 8, horizontal: 16)),
+      margin: widget.margin ?? (isBottomAnchor ? const EdgeInsets.only(top: 4, bottom: 4) : const EdgeInsets.symmetric(vertical: 8, horizontal: 16)),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(isBottomAnchor ? 0 : 12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-        border: Border.all(
-          color: Colors.grey.withValues(alpha: 0.15),
-          width: 0.8,
-        ),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6, offset: const Offset(0, 2))],
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.15), width: 0.8),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -176,27 +149,14 @@ class _AppAdBannerState extends State<AppAdBanner> {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(3),
-                        ),
+                        decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(3)),
                         child: Text(
                           'إعلان ممول',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey.shade600,
-                          ),
+                          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: Colors.grey.shade600),
                         ),
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        kIsWeb ? 'Google AdSense' : 'Google AdMob',
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: Colors.grey.shade500,
-                        ),
-                      ),
+                      Text(kIsWeb ? 'Google AdSense' : 'Google AdMob', style: TextStyle(fontSize: 9, color: Colors.grey.shade500)),
                     ],
                   ),
                   if (widget.placement == AdPlacement.bottomAnchor)

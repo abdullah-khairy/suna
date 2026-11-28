@@ -7,6 +7,7 @@ import 'services/auth_service.dart';
 import 'services/request_service.dart';
 import 'core/services/location_service.dart';
 import 'core/utils/external_launcher.dart';
+import 'core/utils/profession_image_helper.dart';
 import 'views/common/craftsman_header_card.dart';
 import 'views/auth/auth_dialog.dart';
 import 'views/services/service_details_dialog.dart';
@@ -255,7 +256,7 @@ class _MyHomePageState extends State<MyHomePage> {
       //             ),
       //         ],
       //       ),
-      body: _isLoading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(onRefresh: _bootstrap, child: _buildCurrentTabBody(isAdmin, isMobile)),
+      body: _isLoading ? const Center(child: CircularProgressIndicator()) : _buildResponsiveBody(isAdmin, isMobile),
       bottomNavigationBar: _buildModernBottomBar(),
     );
   }
@@ -269,15 +270,20 @@ class _MyHomePageState extends State<MyHomePage> {
       child: SafeArea(
         child: SizedBox(
           height: 64,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(0, Icons.home_outlined, Icons.home, 'الرئيسية'),
-              _buildNavItem(1, Icons.assignment_outlined, Icons.assignment, 'الطلبات'),
-              _buildCenterAddButton(),
-              _buildNavItem(2, Icons.storefront_outlined, Icons.storefront, 'الموردين'),
-              _buildNavItem(3, Icons.person_outline, Icons.person, 'حسابي'),
-            ],
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1000),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildNavItem(0, Icons.home_outlined, Icons.home, 'الرئيسية'),
+                  _buildNavItem(1, Icons.assignment_outlined, Icons.assignment, 'الطلبات'),
+                  _buildCenterAddButton(),
+                  _buildNavItem(2, Icons.storefront_outlined, Icons.storefront, 'الموردين'),
+                  _buildNavItem(3, Icons.person_outline, Icons.person, 'حسابي'),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -344,14 +350,23 @@ class _MyHomePageState extends State<MyHomePage> {
                 if (_currentUser != null) ...[
                   Row(
                     children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: Colors.amber,
-                        child: Text(
-                          _currentUser!.name.isNotEmpty ? _currentUser!.name[0] : 'U',
-                          style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold),
+                      if (_currentUser!.isProvider)
+                        ProfessionalAvatar(
+                          name: _currentUser!.name,
+                          avatarUrl: _currentUser!.avatarUrl,
+                          profession: _currentUser!.profession,
+                          category: _currentUser!.specialtyCategory,
+                          radius: 18,
+                        )
+                      else
+                        CircleAvatar(
+                          radius: 18,
+                          backgroundColor: Colors.amber,
+                          child: Text(
+                            _currentUser!.name.isNotEmpty ? _currentUser!.name[0] : 'U',
+                            style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold),
+                          ),
                         ),
-                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -473,12 +488,112 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
-  Widget _buildCurrentTabBody(bool isAdmin, bool isMobile) {
-    switch (_currentNavIndex) {
+  Widget _buildResponsiveBody(bool isAdmin, bool isMobile) {
+    final isWideLayout = mediaSize!.width >= 1100 && _currentNavIndex < 2;
+    final Widget page;
+
+    if (isWideLayout) {
+      page = Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _buildResponsivePane(
+              0,
+              isAdmin: isAdmin,
+              isMobile: isMobile,
+            ),
+          ),
+          Container(width: 1, color: const Color(0xFFE2E8F0)),
+          Expanded(
+            child: _buildResponsivePane(
+              1,
+              isAdmin: isAdmin,
+              isMobile: isMobile,
+              compactServices: true,
+            ),
+          ),
+        ],
+      );
+    } else {
+      page = RefreshIndicator(
+        onRefresh: _bootstrap,
+        child: _buildCurrentTabBody(isAdmin, isMobile),
+      );
+    }
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1440),
+        child: SizedBox(width: double.infinity, child: page),
+      ),
+    );
+  }
+
+  Widget _buildResponsivePane(
+    int index, {
+    required bool isAdmin,
+    required bool isMobile,
+    bool compactServices = false,
+  }) {
+    final isSelected = _currentNavIndex == index;
+    final label = index == 0 ? 'دليل الفنيين والمحترفين' : 'الطلبات والمهام';
+    final icon = index == 0 ? Icons.engineering_outlined : Icons.assignment_outlined;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Material(
+          color: isSelected ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+          child: InkWell(
+            onTap: () => setState(() => _currentNavIndex = index),
+            child: SizedBox(
+              height: 42,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Row(
+                  children: [
+                    Icon(icon, size: 18, color: isSelected ? Colors.amber : const Color(0xFF64748B)),
+                    const SizedBox(width: 8),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: isSelected ? Colors.white : const Color(0xFF475569),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _bootstrap,
+            child: _buildCurrentTabBody(
+              isAdmin,
+              isMobile,
+              index: index,
+              compactServices: compactServices,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCurrentTabBody(
+    bool isAdmin,
+    bool isMobile, {
+    int? index,
+    bool compactServices = false,
+  }) {
+    switch (index ?? _currentNavIndex) {
       case 0:
         return ProfessionalsDirectoryScreen(currentUser: _currentUser, onOpenNotifications: _openNotificationsScreen, onOpenMenu: () => _scaffoldKey.currentState?.openDrawer());
       case 1:
-        return _buildServicesFeed(isAdmin, isMobile);
+        return _buildServicesFeed(isAdmin, isMobile || compactServices, compactLayout: compactServices);
       case 2:
         return SuppliersView(userLocation: _deviceLocation, onAddSupplierPressed: _openAddSupplierSheet);
       case 3:
@@ -549,13 +664,13 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   // الواجهة الرئيسية لطلبات الخدمات
-  Widget _buildServicesFeed(bool isAdmin, bool isMobile) {
+  Widget _buildServicesFeed(bool isAdmin, bool isMobile, {bool compactLayout = false}) {
     return Container(
       // constraints: const BoxConstraints(maxWidth: 1000),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          if (mediaSize!.width >= 1100)
+          if (!compactLayout && mediaSize!.width >= 1100)
             Expanded(
               child: Image.asset('images/logo.png', width: 250, height: 250, fit: BoxFit.contain, semanticLabel: 'إشعارات Hiring', opacity: const AlwaysStoppedAnimation(0.2)),
             ),
@@ -897,7 +1012,7 @@ class _MyHomePageState extends State<MyHomePage> {
               ],
             ),
           ),
-          if (mediaSize!.width >= 700)
+          if (!compactLayout && mediaSize!.width >= 700)
             Expanded(
               child: CustomScrollView(
                 slivers: [

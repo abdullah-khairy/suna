@@ -12,7 +12,7 @@ void main() async {
   await GetStorage.init();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await AdService.instance.initialize();
+  AdService.instance.initialize();
   await SupabaseService.instance.initialize();
 
   runApp(const MyApp());
@@ -35,7 +35,7 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return Directionality(textDirection: TextDirection.rtl, child: child ?? const SizedBox());
       },
-      home: const MyHomePage(title: 'Hire -   Group'),
+      home: const MyHomePage(title: 'Hire'),
     );
   }
 }

@@ -1,4 +1,6 @@
+import 'package:Guild/views/widgets/ads/app_ad_banner.dart';
 import 'package:flutter/material.dart';
+import '../../models/category_model.dart';
 import '../../models/user_model.dart';
 import '../../services/professionals_service.dart';
 import '../../core/utils/profession_image_helper.dart';
@@ -23,12 +25,6 @@ class _ProfessionalsDirectoryScreenState extends State<ProfessionalsDirectoryScr
   String _selectedCategory = 'all'; // 'all', 'workers', 'engineers', 'programmers', 'artists'
   String _searchQuery = '';
   final Set<String> _favoriteIds = {};
-
-  @override
-  void initState() {
-    super.initState();
-    _service.seedInitialProfessionalsIfEmpty();
-  }
 
   @override
   void dispose() {
@@ -272,20 +268,17 @@ class _ProfessionalsDirectoryScreenState extends State<ProfessionalsDirectoryScr
             //   ),
             // ),
 
-            // 4. كروت الأقسام والتخصصات ثلاثية الأبعاد (Workers - Engineers - Programmers - Artists)
+            // 4. كروت الأقسام والتخصصات ثلاثية الأبعاد (كل التصنيفات الموحّدة)
             SliverToBoxAdapter(
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 child: Row(
                   children: [
-                    _buildCategory3DCard(key: 'workers', title: 'Workers', subtitle: 'Skilled & General', icon: Icons.engineering_outlined, gradient: const [Color(0xFFF59E0B), Color(0xFFD97706)], isSelected: _selectedCategory == 'workers'),
-                    const SizedBox(width: 12),
-                    _buildCategory3DCard(key: 'engineers', title: 'Engineers', subtitle: 'All Specialties', icon: Icons.architecture, gradient: const [Color(0xFF10B981), Color(0xFF047857)], isSelected: _selectedCategory == 'engineers'),
-                    const SizedBox(width: 12),
-                    _buildCategory3DCard(key: 'programmers', title: 'Programmers', subtitle: 'Web • Mobile • Software', icon: Icons.code_rounded, gradient: const [Color(0xFF3B82F6), Color(0xFF1D4ED8)], isSelected: _selectedCategory == 'programmers'),
-                    const SizedBox(width: 12),
-                    _buildCategory3DCard(key: 'artists', title: 'Artists', subtitle: 'Art • Graphic • UI/UX', icon: Icons.palette_outlined, gradient: const [Color(0xFF8B5CF6), Color(0xFF6D28D9)], isSelected: _selectedCategory == 'artists'),
+                    for (final category in ServiceCategory.allCategories) ...[
+                      _buildCategoryCard(category),
+                      if (category != ServiceCategory.allCategories.last) const SizedBox(width: 12),
+                    ],
                   ],
                 ),
               ),
@@ -359,12 +352,15 @@ class _ProfessionalsDirectoryScreenState extends State<ProfessionalsDirectoryScr
 
                 return SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate((context, index) {
+                  sliver: SliverList.separated(
+                    separatorBuilder: (context, index) => (index > 0 && index % 6 == 0) ? const AppAdBanner(placement: AdPlacement.feedInline) : SizedBox.shrink(),
+
+                    itemBuilder: (context, index) {
                       final prof = professionals[index];
                       final isFavorite = _favoriteIds.contains(prof.id);
                       return _buildProfessionalCard(prof, isFavorite);
-                    }, childCount: professionals.length),
+                    },
+                    itemCount: professionals.length,
                   ),
                 );
               },
@@ -375,6 +371,48 @@ class _ProfessionalsDirectoryScreenState extends State<ProfessionalsDirectoryScr
         ),
       ),
     );
+  }
+
+  /// نفس تصميم البطاقة مع بيانات من القائمة الموحّدة
+  Widget _buildCategoryCard(ServiceCategory category) {
+    final style = _categoryCardStyle(category);
+    return _buildCategory3DCard(
+      key: category.id,
+      title: style.title,
+      subtitle: style.subtitle,
+      icon: style.icon,
+      gradient: style.gradient,
+      isSelected: _selectedCategory == category.id,
+    );
+  }
+
+  _CategoryCardStyle _categoryCardStyle(ServiceCategory category) {
+    switch (category.id) {
+      case 'all':
+        return const _CategoryCardStyle(title: 'All', subtitle: 'Everything', icon: Icons.apps, gradient: [Color(0xFF0F766E), Color(0xFF115E59)]);
+      case 'workers':
+        return const _CategoryCardStyle(title: 'Workers', subtitle: 'Skilled & General', icon: Icons.engineering_outlined, gradient: [Color(0xFFF59E0B), Color(0xFFD97706)]);
+      case 'engineers':
+        return const _CategoryCardStyle(title: 'Engineers', subtitle: 'All Specialties', icon: Icons.architecture, gradient: [Color(0xFF10B981), Color(0xFF047857)]);
+      case 'programmers':
+        return const _CategoryCardStyle(title: 'Programmers', subtitle: 'Web • Mobile • Software', icon: Icons.code_rounded, gradient: [Color(0xFF3B82F6), Color(0xFF1D4ED8)]);
+      case 'artists':
+        return const _CategoryCardStyle(title: 'Artists', subtitle: 'Art • Graphic • UI/UX', icon: Icons.palette_outlined, gradient: [Color(0xFF8B5CF6), Color(0xFF6D28D9)]);
+      default:
+        final palettes = <List<Color>>[
+          const [Color(0xFF0EA5E9), Color(0xFF0369A1)],
+          const [Color(0xFFFF7043), Color(0xFFD84315)],
+          const [Color(0xFF14B8A6), Color(0xFF0F766E)],
+          const [Color(0xFFEC4899), Color(0xFF9D174D)],
+        ];
+        final index = ServiceCategory.allCategories.indexOf(category);
+        return _CategoryCardStyle(
+          title: category.name,
+          subtitle: category.description,
+          icon: category.icon,
+          gradient: palettes[index % palettes.length],
+        );
+    }
   }
 
   /// بطاقة القسم ثلاثية الأبعاد (كما في الصورة تماماً)
@@ -410,11 +448,14 @@ class _ProfessionalsDirectoryScreenState extends State<ProfessionalsDirectoryScr
 
             // النصوص
             Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -613,4 +654,18 @@ class _ProfessionalsDirectoryScreenState extends State<ProfessionalsDirectoryScr
       ),
     );
   }
+}
+
+class _CategoryCardStyle {
+  const _CategoryCardStyle({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.gradient,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final List<Color> gradient;
 }

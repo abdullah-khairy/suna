@@ -26,11 +26,11 @@ class AdService {
   static const String iosTestBannerId = 'ca-app-pub-3940256099942544/2934735716';
 
   /// المعرفات الإنتاجية (ضع معرفات وحداتك الحقيقية هنا)
-  static const String androidProductionBannerId = 'ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY';
-  static const String iosProductionBannerId = 'ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ';
+  static const String androidProductionBannerId = 'ca-app-pub-6005902291034766/5413745172';
+  static const String iosProductionBannerId = 'ca-app-pub-6005902291034766~1086738927';
 
   /// تحديد ما إذا كان تطبيق الموبايل في وضع التجربة
-  static const bool isTestMode = true;
+  static const bool isTestMode = false;
 
   /// الحصول على معرّف وحدة البانر المناسب للمنصة الحالية
   static String get bannerAdUnitId {

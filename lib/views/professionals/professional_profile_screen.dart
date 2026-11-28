@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../models/category_model.dart';
 import '../../models/user_model.dart';
+import '../../models/service_request_model.dart';
 import '../../core/utils/external_launcher.dart';
 import '../../core/utils/profession_image_helper.dart';
 import '../../services/supabase_service.dart';
 import '../../services/user_service.dart';
+import '../../services/request_service.dart';
 import 'package:image_picker/image_picker.dart';
 
 class ProfessionalProfileScreen extends StatefulWidget {
@@ -19,6 +22,8 @@ class ProfessionalProfileScreen extends StatefulWidget {
 
 class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
   late UserModel _user;
+  final RequestService _requestService = RequestService();
+  String _tasksFilter = 'created'; // created | completedByMe | completedByOthers
   bool _isUploadingPhoto = false;
 
   bool get _isSelf => widget.currentUser != null && widget.currentUser!.id == _user.id;
@@ -67,12 +72,7 @@ class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
     String selectedCategory = _user.specialtyCategory.isNotEmpty ? _user.specialtyCategory : 'workers';
     bool isSaving = false;
 
-    final categories = [
-      {'key': 'workers', 'name': 'فنيون وحرفيون 🔨'},
-      {'key': 'engineers', 'name': 'مهندسون واستشارات 📐'},
-      {'key': 'programmers', 'name': 'مبرمجون وتقنية 💻'},
-      {'key': 'artists', 'name': 'مصممون وفنانون 🎨'},
-    ];
+    final categories = ServiceCategory.professionalGroups;
 
     showModalBottomSheet(
       context: context,
@@ -173,7 +173,7 @@ class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
                         prefixIcon: const Icon(Icons.category_outlined, color: Color(0xFF0F172A)),
                       ),
                       items: categories.map((c) {
-                        return DropdownMenuItem(value: c['key'], child: Text(c['name']!));
+                        return DropdownMenuItem(value: c.id, child: Text(c.name));
                       }).toList(),
                       onChanged: (val) {
                         if (val != null) {
@@ -525,12 +525,8 @@ class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
                   _buildSkillsSection(),
                   const SizedBox(height: 20),
 
-                  // 6. معرض الأعمال والمشاريع السابقة
-                  _buildPortfolioSection(),
-                  const SizedBox(height: 20),
-
-                  // 7. تقييمات العملاء
-                  _buildReviewsSection(),
+                  // 6. المهام والطلبات (كل مهمة مع تقييمها)
+                  _buildTasksSection(),
                   const SizedBox(height: 30),
                 ],
               ),
@@ -863,15 +859,8 @@ class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
     );
   }
 
-  /// معرض المشاريع والأعمال السابقة
-  Widget _buildPortfolioSection() {
-    final List<String> sampleWorkPhotos = [
-      'https://images.unsplash.com/photo-1541888946425-d0fbb18f15f6?auto=format&fit=crop&w=400&q=80',
-      'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=400&q=80',
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80',
-      'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=80',
-    ];
-
+  /// المهام: ما أنشأه المستخدم / ما أتمّه كفني / ما طلبه وأنجزه آخرون
+  Widget _buildTasksSection() {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -883,37 +872,138 @@ class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.photo_library_outlined, color: Color(0xFF0F172A), size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'معرض الأعمال والمشاريع السابقة',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-                  ),
-                ],
-              ),
-              Text(
-                '4 نماذج',
-                style: TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold),
-              ),
+              Icon(Icons.assignment_outlined, color: Color(0xFF0F172A), size: 20),
+              SizedBox(width: 8),
+              Text('المهام والطلبات', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
             ],
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            height: 120,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: sampleWorkPhotos.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                return ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.network(sampleWorkPhotos[index], width: 140, height: 120, fit: BoxFit.cover),
-                );
-              },
+          Row(
+            children: [
+              _buildTaskFilterChip('created', 'أنشأتها'),
+              const SizedBox(width: 8),
+              _buildTaskFilterChip('completedByMe', 'أتممتها'),
+              const SizedBox(width: 8),
+              _buildTaskFilterChip('completedByOthers', 'طلبها وأنجزها آخرون'),
+            ],
+          ),
+          const SizedBox(height: 12),
+          StreamBuilder<List<ServiceRequestModel>>(
+            stream: _requestService.streamClientRequests(_user.id),
+            builder: (context, clientSnapshot) {
+              if (clientSnapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator(strokeWidth: 2)));
+              }
+
+              return StreamBuilder<List<ServiceRequestModel>>(
+                stream: _requestService.streamProviderCompletedRequests(_user.id),
+                builder: (context, providerSnapshot) {
+                  if (providerSnapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator(strokeWidth: 2)));
+                  }
+
+                  final created = clientSnapshot.data ?? [];
+                  final completedByMe = providerSnapshot.data ?? [];
+                  final completedByOthers = created
+                      .where((r) => r.status == RequestStatus.completed && r.assignedProviderId != _user.id)
+                      .toList();
+
+                  final List<ServiceRequestModel> tasks;
+                  if (_tasksFilter == 'completedByMe') {
+                    tasks = completedByMe;
+                  } else if (_tasksFilter == 'completedByOthers') {
+                    tasks = completedByOthers;
+                  } else {
+                    tasks = created;
+                  }
+
+                  if (tasks.isEmpty) {
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE2E8F0))),
+                      child: const Column(
+                        children: [
+                          Icon(Icons.assignment_outlined, size: 34, color: Color(0xFF94A3B8)),
+                          SizedBox(height: 8),
+                          Text('لا توجد مهام في هذا القسم بعد', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF475569))),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return Column(
+                    children: [
+                      for (int i = 0; i < tasks.length; i++) ...[
+                        _buildTaskItem(tasks[i]),
+                        if (i != tasks.length - 1) const Divider(height: 16),
+                      ],
+                    ],
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTaskFilterChip(String key, String label) {
+    final selected = _tasksFilter == key;
+    return GestureDetector(
+      onTap: () => setState(() => _tasksFilter = key),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: selected ? const Color(0xFF0F172A) : const Color(0xFFE2E8F0)),
+        ),
+        child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: selected ? Colors.white : const Color(0xFF475569))),
+      ),
+    );
+  }
+
+  Widget _buildTaskItem(ServiceRequestModel request) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(10)),
+            child: const Icon(Icons.work_outline, size: 18, color: Color(0xFF0F172A)),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(request.title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)), maxLines: 1, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 3),
+                Text('${request.category} • ${request.status.titleAr}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                const SizedBox(height: 3),
+                Text('${request.createdAt.year}/${request.createdAt.month}/${request.createdAt.day}', style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
+                const SizedBox(height: 5),
+                if (request.clientRating != null)
+                  Row(
+                    children: [
+                      const Icon(Icons.star_rounded, color: Colors.amber, size: 14),
+                      const SizedBox(width: 3),
+                      Text('تم تقييم المهمة: ${request.clientRating!.toStringAsFixed(1)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFB45309))),
+                    ],
+                  )
+                else
+                  const Text('لم تُقيَّم المهمة بعد', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
+                if (request.clientReview != null && request.clientReview!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text('「${request.clientReview!.trim()}」', style: const TextStyle(fontSize: 11, color: Color(0xFF475569)), maxLines: 2, overflow: TextOverflow.ellipsis),
+                ],
+              ],
             ),
           ),
         ],
@@ -921,65 +1011,4 @@ class _ProfessionalProfileScreenState extends State<ProfessionalProfileScreen> {
     );
   }
 
-  /// تقييمات العملاء
-  Widget _buildReviewsSection() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 3))],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Row(
-                children: [
-                  Icon(Icons.rate_review_outlined, color: Color(0xFF0F172A), size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'تقييمات وآراء العملاء',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  const Icon(Icons.star_rounded, color: Colors.amber, size: 18),
-                  const SizedBox(width: 2),
-                  Text('${_user.rating.toStringAsFixed(1)} (${_user.ratingsCount})', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _buildReviewItem(clientName: 'م. أحمد خالد', date: 'منذ يومين', comment: 'عمل احترافي جداً ودقة في المواعيد وتنفيذ أعلى من المتوقع. أنصح بالتعامل معه بشدة!', rating: 5),
-          const Divider(height: 20),
-          _buildReviewItem(clientName: 'أبو فهد - الرياض', date: 'منذ أسبوع', comment: 'ما شاء الله تبارك الله، التزام بالمخطط وجودة تسليم ممتازة ومعاملة راقية.', rating: 5),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildReviewItem({required String clientName, required String date, required String comment, required int rating}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(clientName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-            Row(children: List.generate(rating, (index) => const Icon(Icons.star_rounded, color: Colors.amber, size: 14))),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(date, style: const TextStyle(color: Colors.grey, fontSize: 11)),
-        const SizedBox(height: 6),
-        Text(comment, style: const TextStyle(fontSize: 12, height: 1.4, color: Color(0xFF334155))),
-      ],
-    );
-  }
 }
